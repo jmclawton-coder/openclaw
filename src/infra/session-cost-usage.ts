@@ -183,18 +183,15 @@ export async function loadCostUsageSummary(params?: {
   const totals = emptyTotals();
 
   const sessionsDir = resolveSessionTranscriptsDirForAgent(params?.agentId);
-  const entries = await fs.promises.readdir(sessionsDir, { withFileTypes: true }).catch(() => []);
+  const entries = await listJsonlFilesRecursive(sessionsDir).catch(() => []);
   const files = (
     await Promise.all(
-      entries
-        .filter((entry) => entry.isFile() && entry.name.endsWith(".jsonl"))
-        .map(async (entry) => {
-          const filePath = path.join(sessionsDir, entry.name);
-          const stats = await fs.promises.stat(filePath).catch(() => null);
-          if (!stats) return null;
-          if (stats.mtimeMs < sinceTime) return null;
-          return filePath;
-        }),
+      entries.map(async (filePath) => {
+        const stats = await fs.promises.stat(filePath).catch(() => null);
+        if (!stats) return null;
+        if (stats.mtimeMs < sinceTime) return null;
+        return filePath;
+      }),
     )
   ).filter((filePath): filePath is string => Boolean(filePath));
 
@@ -227,6 +224,23 @@ export async function loadCostUsageSummary(params?: {
     daily,
     totals,
   };
+}
+
+async function listJsonlFilesRecursive(dir: string): Promise<string[]> {
+  const results: string[] = [];
+  const entries = await fs.promises.readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const nested = await listJsonlFilesRecursive(fullPath);
+      results.push(...nested);
+      continue;
+    }
+    if (entry.isFile() && entry.name.endsWith(".jsonl")) {
+      results.push(fullPath);
+    }
+  }
+  return results;
 }
 
 export async function loadSessionCostSummary(params: {
