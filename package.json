@@ -1,6 +1,6 @@
 {
-  "name": "openclaw",
-  "version": "2026.1.29",
+  "name": "@companion-ai/os",
+  "version": "2026.1.27-beta.1",
   "description": "WhatsApp gateway CLI (Baileys web) with Pi RPC agent",
   "type": "module",
   "main": "dist/index.js",
@@ -145,6 +145,10 @@
     "protocol:check": "pnpm protocol:gen && pnpm protocol:gen:swift && git diff --exit-code -- dist/protocol.schema.json apps/macos/Sources/OpenClawProtocol/GatewayModels.swift",
     "canvas:a2ui:bundle": "bash scripts/bundle-a2ui.sh",
     "check:loc": "node --import tsx scripts/check-ts-max-loc.ts --max 500"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/getcompanion-ai/companion-os.git"
   },
   "keywords": [],
   "author": "",
