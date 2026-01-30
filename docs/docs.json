@@ -1101,7 +1101,8 @@
           "platforms/fly",
           "platforms/hetzner",
           "platforms/gcp",
-          "platforms/exe-dev"
+          "platforms/exe-dev",
+          "orbstack"
         ]
       },
       {
